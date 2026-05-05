@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Éducation aux Médias et à l'Information — Cours interactif</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --blue:#185FA5;--blue-light:#E6F1FB;--blue-dark:#0C447C;
+    --green:#3B6D11;--green-light:#EAF3DE;--green-dark:#27500A;
+    --red:#A32D2D;--red-light:#FCEBEB;--red-dark:#791F1F;
+    --amber:#854F0B;--amber-light:#FAEEDA;--amber-dark:#633806;
+    --pink:#993556;--pink-light:#FBEAF0;--pink-dark:#72243E;
+    --coral:#993C1D;
+    --bg:#fff;--bg2:#f7f7f5;--bg3:#f0efe9;
+    --text:#1a1a18;--text2:#555551;--text3:#888780;
+    --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.2);
+    --radius:8px;--radius-lg:12px;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);min-height:100vh;padding:2rem 1rem}
+  .wrap{max-width:720px;margin:0 auto}
+  .header{text-align:center;margin-bottom:2rem}
+  .title{font-size:24px;font-weight:600;color:var(--text);margin-bottom:6px}
+  .subtitle{font-size:15px;color:var(--text2)}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.5rem}
+  .nav-btn{flex:1;min-width:140px;padding:10px 8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);cursor:pointer;font-size:12px;font-weight:500;color:var(--text2);text-align:center;transition:all .2s;line-height:1.3}
+  .nav-btn.active{color:white;border-width:2px}
+  .nav-btn:nth-child(1).active{background:var(--blue);border-color:var(--blue)}
+  .nav-btn:nth-child(2).active{background:var(--green);border-color:var(--green)}
+  .nav-btn:nth-child(3).active{background:var(--coral);border-color:var(--coral)}
+  .nav-btn:nth-child(4).active{background:var(--pink);border-color:var(--pink)}
+  .nav-icon{font-size:18px;display:block;margin-bottom:4px}
+  .module{display:none;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem}
+  .module.active{display:block}
+  .section-title{font-size:20px;font-weight:600;color:var(--text);margin-bottom:1rem}
+  .card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+  .card-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px}
+  .card-body{font-size:14px;color:var(--text2);line-height:1.6}
+  .badge{display:inline-block;padding:3px 10px;border-radius:var(--radius);font-size:12px;font-weight:500}
+  .badge-blue{background:var(--blue-light);color:var(--blue-dark)}
+  .badge-green{background:var(--green-light);color:var(--green-dark)}
+  .badge-red{background:var(--red-light);color:var(--red-dark)}
+  .badge-amber{background:var(--amber-light);color:var(--amber-dark)}
+  .badge-pink{background:var(--pink-light);color:var(--pink-dark)}
+  .checklist{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .checklist li{font-size:14px;color:var(--text2);display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+  .check-icon{flex-shrink:0;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:1px}
+  .check-ok{background:var(--green-light);color:var(--green-dark)}
+  .check-no{background:var(--red-light);color:var(--red-dark)}
+  .check-warn{background:var(--amber-light);color:var(--amber-dark)}
+  .quiz-block{background:var(--bg2);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem}
+  .quiz-q{font-size:14px;font-weight:600;color:var(--text);margin-bottom:12px;line-height:1.6}
+  .quiz-opts{display:flex;flex-direction:column;gap:6px}
+  .quiz-opt{padding:10px 14px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);cursor:pointer;font-size:13px;color:var(--text2);text-align:left;transition:all .15s;line-height:1.4}
+  .quiz-opt:hover:not(:disabled){background:var(--bg2)}
+  .quiz-opt.correct{background:var(--green-light);border-color:var(--green);color:var(--green-dark);font-weight:600}
+  .quiz-opt.wrong{background:var(--red-light);border-color:var(--red);color:var(--red-dark)}
+  .feedback{font-size:13px;margin-top:10px;padding:10px 14px;border-radius:var(--radius);display:none;line-height:1.5}
+  .feedback.show{display:block}
+  .feedback.ok{background:var(--green-light);color:var(--green-dark)}
+  .feedback.ko{background:var(--red-light);color:var(--red-dark)}
+  .tip{background:var(--amber-light);border-left:4px solid #EF9F27;padding:12px 16px;border-radius:0 var(--radius) var(--radius) 0;font-size:14px;color:var(--amber-dark);margin-bottom:1rem;line-height:1.6}
+  .divider{height:1px;background:var(--border);margin:1.5rem 0}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:500px){.two-col{grid-template-columns:1fr}}
+  .scenario{border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:10px;cursor:pointer;transition:all .15s}
+  .scenario:hover:not([data-done]){border-color:var(--border2);background:var(--bg2)}
+  .scenario-label{font-size:12px;font-weight:600;margin-bottom:6px}
+  .scenario-text{font-size:14px;color:var(--text2);line-height:1.5}
+  .progress-bar{height:5px;background:var(--border);border-radius:3px;margin-bottom:1.5rem;overflow:hidden}
+  .progress-fill{height:100%;border-radius:3px;transition:width .3s}
+  .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;margin:3px}
+  .rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1rem}
+  .rule-card{background:var(--bg2);border-radius:var(--radius);padding:14px;text-align:center}
+  .rule-icon{font-size:22px;margin-bottom:8px}
+  .rule-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+  .rule-desc{font-size:12px;color:var(--text2);line-height:1.4}
+  .toggle-btn{padding:5px 12px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);cursor:pointer;font-size:12px;color:var(--text2);margin-left:8px;transition:all .15s}
+  .toggle-btn:hover{background:var(--bg2)}
+  .hidden-box{display:none;margin-top:12px;padding:12px 16px;background:var(--bg2);border-radius:var(--radius);font-size:13px;color:var(--text2);line-height:1.7}
+  .sc-feedback{display:none;padding:12px 16px;border-radius:var(--radius);font-size:13px;margin-bottom:14px;line-height:1.5;font-weight:500}
+  .step{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+  .step-num{background:var(--blue-light);color:var(--blue-dark);border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+  .step-num.green{background:var(--green-light);color:var(--green-dark)}
+  .step-num.amber{background:var(--amber-light);color:var(--amber-dark)}
+  .step-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+  .step-desc{font-size:13px;color:var(--text2);line-height:1.5}
+  .ressources{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="title">Éducation aux Médias et à l'Information</div>
+    <div class="subtitle">4 modules interactifs — clique sur un thème pour commencer</div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="show(0)"><span class="nav-icon">🔍</span>Fake news &amp; sources</button>
+    <button class="nav-btn" onclick="show(1)"><span class="nav-icon">⚙️</span>Moteurs de recherche</button>
+    <button class="nav-btn" onclick="show(2)"><span class="nav-icon">🔐</span>Droits &amp; données</button>
+    <button class="nav-btn" onclick="show(3)"><span class="nav-icon">📱</span>Réseaux sociaux</button>
+  </div>
+
+  <!-- MODULE 1 -->
+  <div class="module active" id="m0">
+    <div class="progress-bar"><div class="progress-fill" style="width:25%;background:var(--blue)"></div></div>
+    <div class="section-title">Distinguer une source fiable d'une fake news</div>
+    <div class="tip">Une fake news est une information fausse ou trompeuse, diffusée volontairement pour manipuler, choquer ou inciter au partage.</div>
+
+    <div class="card">
+      <div class="card-title">Les 5 questions à se poser face à une information</div>
+      <ul class="checklist">
+        <li><span class="check-icon check-ok">1</span><div><strong>Qui ?</strong> L'auteur est-il identifié ? Est-ce une source connue et sérieuse ?</div></li>
+        <li><span class="check-icon check-ok">2</span><div><strong>Quand ?</strong> La date est-elle récente ? Une vieille info peut resurgir hors contexte.</div></li>
+        <li><span class="check-icon check-ok">3</span><div><strong>Quoi ?</strong> Le titre est-il sensationnaliste ? Correspond-il vraiment au contenu ?</div></li>
+        <li><span class="check-icon check-ok">4</span><div><strong>Comment ?</strong> Y a-t-il des sources citées, des chiffres vérifiables, des preuves ?</div></li>
+        <li><span class="check-icon check-ok">5</span><div><strong>Pourquoi ?</strong> Quel est l'objectif ? Informer ? Vendre ? Provoquer une réaction ?</div></li>
+      </ul>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title" style="color:var(--green-dark)">Source fiable <span class="badge badge-green">VRAI</span></div>
+        <ul class="checklist">
+          <li><span class="check-icon check-ok">✓</span>Auteur identifié</li>
+          <li><span class="check-icon check-ok">✓</span>Sources citées</li>
+          <li><span class="check-icon check-ok">✓</span>Orthographe correcte</li>
+          <li><span class="check-icon check-ok">✓</span>Recoupable ailleurs</li>
+          <li><span class="check-icon check-ok">✓</span>URL normale et connue</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--red-dark)">Fake news <span class="badge badge-red">FAUX</span></div>
+        <ul class="checklist">
+          <li><span class="check-icon check-no">✗</span>Anonymat, pseudo</li>
+          <li><span class="check-icon check-no">✗</span>Titre en MAJUSCULES</li>
+          <li><span class="check-icon check-no">✗</span>Émotions exacerbées</li>
+          <li><span class="check-icon check-no">✗</span>Non vérifiable</li>
+          <li><span class="check-icon check-no">✗</span>URL bizarre (.info, .xyz)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sites de fact-checking à connaître</div>
+      <div style="margin-top:8px">
+        <span class="tag badge-blue">Les Décodeurs (Le Monde)</span>
+        <span class="tag badge-blue">AFP Factuel</span>
+        <span class="tag badge-blue">Libération Checknews</span>
+        <span class="tag badge-blue">20 Minutes Fake Off</span>
+      </div>
+      <div class="card-body" style="margin-top:10px">Ces sites vérifient les rumeurs et infos douteuses qui circulent. Consulte-les avant de partager !</div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:16px">Quiz rapide</div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Un article annonce : "CHOC ! Le gouvernement cache la vérité sur les vaccins ! Partagez avant que ça soit supprimé !" — Que fais-tu ?</div>
+      <div class="quiz-opts" id="q1">
+        <button class="quiz-opt" onclick="answer('q1',0,false,'Ce type de titre alarmiste est un signal d\'alerte classique. Il faut toujours vérifier avant de partager !')">Je le partage immédiatement, c'est urgent !</button>
+        <button class="quiz-opt" onclick="answer('q1',1,true,'Exactement ! Titre sensationnaliste + urgence + majuscules = signaux d\'alerte. On vérifie d\'abord sur un site de fact-checking.')">Je cherche qui a écrit ça et je vérifie sur un site de fact-checking</button>
+        <button class="quiz-opt" onclick="answer('q1',2,false,'Ignorer n\'est pas suffisant. Il vaut mieux comprendre pourquoi c\'est suspect et savoir le reconnaître.')">J'ignore et je passe à autre chose</button>
+      </div>
+      <div class="feedback" id="q1-fb"></div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Une photo montre une "inondation catastrophique en France" avec des milliers de partages. Comment la vérifier ?</div>
+      <div class="quiz-opts" id="q2">
+        <button class="quiz-opt" onclick="answer('q2',0,false,'Le nombre de partages ne prouve rien : les fausses infos se propagent souvent plus vite que les vraies !')">Avec autant de partages, c'est forcément vrai</button>
+        <button class="quiz-opt" onclick="answer('q2',1,true,'Parfait ! La recherche inversée d\'image (Google Images, TinEye) permet de retrouver l\'origine d\'une photo et de savoir si elle a été utilisée hors contexte.')">Je fais une recherche inversée d'image pour retrouver son origine</button>
+        <button class="quiz-opt" onclick="answer('q2',2,false,'Les réseaux sociaux diffusent aussi des fausses informations, parfois même plus rapidement !')">Je regarde si elle est aussi sur les réseaux sociaux</button>
+      </div>
+      <div class="feedback" id="q2-fb"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 2 -->
+  <div class="module" id="m1">
+    <div class="progress-bar"><div class="progress-fill" style="width:50%;background:var(--green)"></div></div>
+    <div class="section-title">Comment fonctionne un moteur de recherche ?</div>
+    <div class="tip">Un moteur de recherche n'est pas une encyclopédie : il classe des pages selon des algorithmes, pas selon leur véracité.</div>
+
+    <div class="card">
+      <div class="card-title">Les 3 étapes du fonctionnement</div>
+      <div style="margin-top:10px">
+        <div class="step"><div class="step-num">1</div><div><div class="step-title">Exploration (crawling)</div><div class="step-desc">Des robots (crawlers) parcourent le web en suivant les liens de page en page, comme des araignées sur une toile.</div></div></div>
+        <div class="step"><div class="step-num green">2</div><div><div class="step-title">Indexation</div><div class="step-desc">Les pages découvertes sont analysées et stockées dans un immense index — comme un fichier géant.</div></div></div>
+        <div class="step"><div class="step-num amber">3</div><div><div class="step-title">Classement (ranking)</div><div class="step-desc">Quand tu cherches, l'algorithme classe les pages selon des centaines de critères : popularité, pertinence, fraîcheur…</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ce qu'un moteur de recherche ne fait PAS</div>
+      <ul class="checklist">
+        <li><span class="check-icon check-no">✗</span>Il ne vérifie pas si les informations sont vraies ou fausses</li>
+        <li><span class="check-icon check-no">✗</span>La 1re position ne signifie pas "meilleure source"</li>
+        <li><span class="check-icon check-no">✗</span>Il n'indexe pas tout le web (le "dark web" reste inaccessible)</li>
+        <li><span class="check-icon check-no">✗</span>Il ne respecte pas forcément ta vie privée</li>
+      </ul>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">La bulle de filtre</div>
+        <div class="card-body">L'algorithme te montre ce que tu aimes déjà → tu ne vois plus les autres points de vue. C'est la "bulle de filtre".</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Les publicités déguisées</div>
+        <div class="card-body">Les premiers résultats sont souvent des annonces payantes. Repère le label "Sponsorisé" pour les distinguer.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Astuces pour mieux chercher</div>
+      <ul class="checklist">
+        <li><span class="check-icon check-ok">✓</span>Utilise des <strong>guillemets</strong> pour une expression exacte : "réchauffement climatique causes"</li>
+        <li><span class="check-icon check-ok">✓</span>Ajoute <strong>site:</strong> pour chercher dans un site précis : site:education.gouv.fr brevet</li>
+        <li><span class="check-icon check-ok">✓</span>Utilise des <strong>synonymes</strong> si les résultats ne conviennent pas</li>
+        <li><span class="check-icon check-ok">✓</span>Essaie des moteurs alternatifs respectueux : Ecosia, Qwant, DuckDuckGo</li>
+      </ul>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:16px">Quiz rapide</div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Le premier résultat Google est-il toujours la source la plus fiable ?</div>
+      <div class="quiz-opts" id="q3">
+        <button class="quiz-opt" onclick="answer('q3',0,false,'Faux ! Souvent le 1er résultat est une publicité payante. Le classement dépend de l\'algorithme, pas de la fiabilité du contenu.')">Oui, Google met les meilleures sources en premier</button>
+        <button class="quiz-opt" onclick="answer('q3',1,true,'Exactement ! Le classement dépend de la popularité, des liens, des mots-clés… pas de la véracité. Il faut toujours croiser les sources.')">Non, le classement dépend de l'algorithme, pas de la vérité</button>
+      </div>
+      <div class="feedback" id="q3-fb"></div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Tu veux trouver une info sur le site du gouvernement français. Quelle recherche est la plus efficace ?</div>
+      <div class="quiz-opts" id="q4">
+        <button class="quiz-opt" onclick="answer('q4',0,false,'Cette recherche va retourner beaucoup de résultats hors du site gouvernemental.')">allocation rentrée scolaire 2024</button>
+        <button class="quiz-opt" onclick="answer('q4',1,true,'Bravo ! L\'opérateur site: limite la recherche à un domaine précis. Très utile pour trouver des sources officielles.')">site:gouvernement.fr allocation rentrée scolaire</button>
+        <button class="quiz-opt" onclick="answer('q4',2,false,'Aller directement sur le site est bien, mais site: permet de chercher dans tout le domaine en une fois.')">Je vais directement sur gouvernement.fr sans moteur de recherche</button>
+      </div>
+      <div class="feedback" id="q4-fb"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 3 -->
+  <div class="module" id="m2">
+    <div class="progress-bar"><div class="progress-fill" style="width:75%;background:var(--coral)"></div></div>
+    <div class="section-title">Droits à l'image, données personnelles, traces numériques</div>
+    <div class="tip">Tout ce que tu fais en ligne laisse une trace. Ces traces forment ton "identité numérique" — et elles peuvent te suivre toute ta vie.</div>
+
+    <div class="rules-grid">
+      <div class="rule-card"><div class="rule-icon">📸</div><div class="rule-title">Droit à l'image</div><div class="rule-desc">Toute personne contrôle son image. Publier une photo de quelqu'un sans accord est illégal.</div></div>
+      <div class="rule-card"><div class="rule-icon">🔒</div><div class="rule-title">Données personnelles</div><div class="rule-desc">Nom, adresse, photo, IP… protégées par le RGPD en Europe.</div></div>
+      <div class="rule-card"><div class="rule-icon">👣</div><div class="rule-title">Traces numériques</div><div class="rule-desc">Historique, cookies, recherches, localisation… tout peut être enregistré et exploité.</div></div>
+      <div class="rule-card"><div class="rule-icon">⚖️</div><div class="rule-title">Droit à l'oubli</div><div class="rule-desc">Tu peux demander la suppression d'infos te concernant (formulaire CNIL / Google).</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Le droit à l'image — ce qu'il faut savoir</div>
+      <ul class="checklist">
+        <li><span class="check-icon check-ok">✓</span>Même dans un lieu public, tu dois avoir l'accord d'une personne pour publier sa photo sur internet</li>
+        <li><span class="check-icon check-ok">✓</span>Les mineurs de moins de 16 ans doivent avoir l'accord de leurs parents</li>
+        <li><span class="check-icon check-no">✗</span>Publier une photo humiliante ou sans accord = risque de plainte, amende, voire prison</li>
+        <li><span class="check-icon check-warn">!</span>Un selfie de groupe posté sans demander = violation du droit à l'image</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Qu'est-ce qu'une donnée personnelle ? <button class="toggle-btn" onclick="toggle('data-ex')">voir des exemples</button></div>
+      <div class="hidden-box" id="data-ex">
+        <strong>Données directes :</strong> prénom, nom, date de naissance, adresse mail, photo de profil, numéro de téléphone<br><br>
+        <strong>Données indirectes :</strong> adresse IP, localisation GPS, historique de navigation, identifiant de cookie, liste d'amis<br><br>
+        <strong>Données sensibles :</strong> opinion politique, religion, santé, orientation sexuelle — encore plus protégées par la loi.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Que font les sites de tes données ?</div>
+      <ul class="checklist">
+        <li><span class="check-icon check-warn">!</span>Ciblage publicitaire : tes données servent à t'afficher des pubs personnalisées</li>
+        <li><span class="check-icon check-warn">!</span>Revente à des partenaires commerciaux (réseaux pub, data brokers)</li>
+        <li><span class="check-icon check-warn">!</span>Profilage : construction d'un profil de tes habitudes, opinions, comportements</li>
+        <li><span class="check-icon check-ok">✓</span>Tu peux refuser les cookies et demander la suppression de tes données (RGPD)</li>
+      </ul>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:16px">Scénarios — légal ou pas ?</div>
+    <div class="sc-feedback" id="sc-feedback"></div>
+
+    <div class="scenario" onclick="scAnswer(this, false, 'Illégal. Même drôle, publier une photo de quelqu\'un sans son accord viole le droit à l\'image. Une plainte est possible.')">
+      <div class="scenario-label badge badge-amber">Scénario A</div>
+      <div class="scenario-text">Léa prend en photo son camarade qui dort en classe et la publie sur Instagram sans lui demander. C'est légal ?</div>
+    </div>
+    <div class="scenario" onclick="scAnswer(this, true, 'Légal. La personne a explicitement donné son accord pour la publication. C\'est la bonne pratique à adopter systématiquement.')">
+      <div class="scenario-label badge badge-amber">Scénario B</div>
+      <div class="scenario-text">Tom prend une photo de groupe, l'envoie à tout le monde et attend leur accord avant de la poster. Tout le monde accepte. C'est légal ?</div>
+    </div>
+    <div class="scenario" onclick="scAnswer(this, false, 'Interdit. Un mineur ne peut pas donner seul son consentement pour la publication de son image sur internet — ce sont les parents qui décident.')">
+      <div class="scenario-label badge badge-amber">Scénario C</div>
+      <div class="scenario-text">Un YouTubeur de 14 ans crée son compte et publie des vidéos de lui sans en parler à ses parents. Est-ce légal ?</div>
+    </div>
+  </div>
+
+  <!-- MODULE 4 -->
+  <div class="module" id="m3">
+    <div class="progress-bar"><div class="progress-fill" style="width:100%;background:var(--pink)"></div></div>
+    <div class="section-title">Utilisation responsable des réseaux sociaux</div>
+    <div class="tip">Les réseaux sociaux sont conçus pour être addictifs. Les algorithmes favorisent ce qui crée de l'émotion forte : indignation, peur, excitation. Garder un oeil critique est essentiel.</div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Ce que les RS font bien</div>
+        <ul class="checklist">
+          <li><span class="check-icon check-ok">✓</span>Garder le contact avec ses proches</li>
+          <li><span class="check-icon check-ok">✓</span>Partager ses créations et passions</li>
+          <li><span class="check-icon check-ok">✓</span>S'informer et découvrir</li>
+          <li><span class="check-icon check-ok">✓</span>Se mobiliser pour des causes</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">Les risques à connaître</div>
+        <ul class="checklist">
+          <li><span class="check-icon check-no">✗</span>Cyberharcèlement</li>
+          <li><span class="check-icon check-no">✗</span>Addiction et temps de cerveau</li>
+          <li><span class="check-icon check-no">✗</span>Exposition de données perso</li>
+          <li><span class="check-icon check-no">✗</span>Comparaison et mal-être</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Les règles d'or</div>
+      <ul class="checklist">
+        <li><span class="check-icon check-ok" style="background:var(--pink-light);color:var(--pink-dark)">1</span>Ne partage jamais d'infos sensibles (adresse, école, téléphone) publiquement</li>
+        <li><span class="check-icon check-ok" style="background:var(--pink-light);color:var(--pink-dark)">2</span>Réfléchis avant de poster : ce qui est en ligne peut rester indéfiniment</li>
+        <li><span class="check-icon check-ok" style="background:var(--pink-light);color:var(--pink-dark)">3</span>Ne parle pas à des inconnus en privé que tu ne connais pas IRL</li>
+        <li><span class="check-icon check-ok" style="background:var(--pink-light);color:var(--pink-dark)">4</span>Signale et ne relaie pas les contenus haineux ou humiliants</li>
+        <li><span class="check-icon check-ok" style="background:var(--pink-light);color:var(--pink-dark)">5</span>Surveille ton temps d'écran — utilise les outils de limite d'usage</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Cyberharcèlement — reconnaître et agir <button class="toggle-btn" onclick="toggle('cyber')">en savoir plus</button></div>
+      <div class="card-body">Le cyberharcèlement, c'est des actes malveillants répétés via le numérique. C'est puni par la loi.</div>
+      <div class="hidden-box" id="cyber">
+        <strong>C'est du cyberharcèlement si :</strong> moqueries répétées, publication de photos humiliantes, exclusion organisée de groupes, usurpation d'identité pour nuire.<br><br>
+        <strong>Si ça t'arrive :</strong><br>
+        → Prends des captures d'écran (ce sont des preuves)<br>
+        → Bloque l'auteur et signale le contenu sur la plateforme<br>
+        → Parle-en à un adulte de confiance<br>
+        → Appelle le <strong>3020</strong> (numéro national contre le harcèlement scolaire, gratuit)
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:16px">Quiz final</div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Tu reçois un message privé d'un inconnu qui dit être fan de ta musique et te propose de collaborer. Il demande ton adresse pour t'envoyer du matériel. Tu fais quoi ?</div>
+      <div class="quiz-opts" id="q5">
+        <button class="quiz-opt" onclick="answer('q5',0,false,'Jamais ! Donner ton adresse à un inconnu du net est très dangereux. La proposition alléchante est souvent un prétexte.')">Je lui donne mon adresse, ça semble sérieux</button>
+        <button class="quiz-opt" onclick="answer('q5',1,false,'Mieux, mais insuffisant. Un inconnu qui demande ton adresse dès le départ est un signal d\'alarme. Parles-en à un adulte.')">Je vérifie son profil et je réfléchis</button>
+        <button class="quiz-opt" onclick="answer('q5',2,true,'Exactement ! Ne jamais donner d\'infos personnelles à un inconnu sur les RS. Bloque, signale, et parle-en à un adulte de confiance.')">Je ne donne rien, je bloque et j'en parle à un adulte</button>
+      </div>
+      <div class="feedback" id="q5-fb"></div>
+    </div>
+
+    <div class="quiz-block">
+      <div class="quiz-q">Un ami te transfère une vidéo choquante d'un camarade. Que fais-tu ?</div>
+      <div class="quiz-opts" id="q6">
+        <button class="quiz-opt" onclick="answer('q6',0,false,'Partager = participer au harcèlement. Même sans avoir créé la vidéo, tu contribues à sa diffusion. C\'est punissable.')">Je la renvoie à d'autres pour qu'ils voient</button>
+        <button class="quiz-opt" onclick="answer('q6',1,true,'Parfait. Ne pas propager, signaler sur la plateforme et prévenir un adulte — c\'est agir contre le cyberharcèlement.')">Je ne la transfère pas, je signale et j'en parle à un adulte</button>
+        <button class="quiz-opt" onclick="answer('q6',2,false,'Ignorer ne suffit pas : la vidéo continue de circuler. Il faut agir en la signalant sur la plateforme.')">Je l'ignore et je passe à autre chose</button>
+      </div>
+      <div class="feedback" id="q6-fb"></div>
+    </div>
+
+    <div class="card" style="background:var(--bg2)">
+      <div class="card-title">Ressources utiles</div>
+      <div class="ressources">
+        <span class="badge badge-pink">📞 3020 — Harcèlement scolaire</span>
+        <span class="badge badge-pink">📞 3114 — Prévention suicide</span>
+        <span class="badge badge-blue">🌐 pix.fr — compétences numériques</span>
+        <span class="badge badge-blue">🌐 cnil.fr — tes droits sur tes données</span>
+        <span class="badge badge-green">🌐 e-enfance.org — protection des jeunes</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:1.5rem;font-size:12px;color:var(--text3)">
+    Cours EMI — Éducation aux Médias et à l'Information
+  </div>
+</div>
+
+<script>
+function show(idx){
+  document.querySelectorAll('.module').forEach((m,i)=>m.classList.toggle('active',i===idx));
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function answer(qid,optIdx,correct,msg){
+  const block=document.getElementById(qid);
+  if(block.dataset.done)return;
+  block.dataset.done='1';
+  const opts=block.querySelectorAll('.quiz-opt');
+  opts.forEach((o,i)=>{
+    if(i===optIdx)o.classList.add(correct?'correct':'wrong');
+    o.disabled=true;
+  });
+  if(!correct){
+    opts.forEach(o=>{
+      if(o.getAttribute('onclick').includes(',true,'))o.classList.add('correct');
+    });
+  }
+  const fb=document.getElementById(qid+'-fb');
+  fb.textContent=(correct?'✓ Bonne réponse ! ':'✗ Pas tout à fait. ')+msg;
+  fb.className='feedback show '+(correct?'ok':'ko');
+}
+function toggle(id){
+  const el=document.getElementById(id);
+  el.style.display=el.style.display==='block'?'none':'block';
+}
+function scAnswer(el,legal,msg){
+  if(el.dataset.done)return;
+  el.dataset.done='1';
+  const fb=document.getElementById('sc-feedback');
+  fb.style.display='block';
+  fb.style.background=legal?'var(--green-light)':'var(--red-light)';
+  fb.style.color=legal?'var(--green-dark)':'var(--red-dark)';
+  fb.textContent=(legal?'✓ Légal. ':'✗ Illégal. ')+msg;
+  el.style.borderColor=legal?'var(--green)':'var(--red)';
+  el.style.background=legal?'var(--green-light)':'var(--red-light)';
+}
+</script>
+</body>
+</html>
